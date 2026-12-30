@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express'), http = require('http'), { Server } = require('socket.io');
 const app = express(), srv = http.createServer(app), io = new Server(srv);
 app.use(express.static('public'));
@@ -7,6 +8,14 @@ const BOTN = ['Raj', 'Simran', 'Vikram', 'Anjali', 'Kabir', 'Meera', 'Arjun', 'Z
 const LINES = [n => `I'm suspicious of ${n}...`, n => `${n}, you've been very quiet.`,
   () => 'It is not me, I promise!', n => `Let's not rush. What about ${n}?`];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
+// Fisher-Yates: every order is equally likely (sort() with a random comparator is biased)
+const shuffle = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 const alive = r => r.players.filter(p => p.alive);
 const later = (r, ms, fn) => { clearTimeout(r.timer); r.timer = setTimeout(fn, ms); };
 const mode = a => {
@@ -52,7 +61,7 @@ function start(r) {
   const n = r.players.length, m = Math.max(1, Math.floor(n / 4));
   const roles = [...Array(m).fill('mafia'), 'doctor', ...(n >= 10 ? ['detective', 'detective'] : (n >= 5 ? ['detective'] : []))];
   while (roles.length < n) roles.push('villager');
-  roles.sort(() => Math.random() - .5);
+  shuffle(roles);
   r.players.forEach((p, i) => { p.role = roles[i]; p.alive = true; });
   r.day = 0; r.known = {}; r.winner = null; r.chat = [];
   r.log = [`The game begins with ${n} players, ${m} of them Mafia.`];
