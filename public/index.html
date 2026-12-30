@@ -1,175 +1,324 @@
-<!doctype html>
-<html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11131b">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Mafia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#11131b;--panel:#1a1d28;--panel2:#202431;--ink:#f2eee7;--mut:#9b9ba8;--line:#ffffff16;--acc:#df5e4d;--acc2:#f08b62;--ok:#79c9a0;--glow:#df5e4d33;--shadow:0 22px 60px #0005}
-body[data-t=day]{color-scheme:light;--bg:#eae3d8;--panel:#f8f3eb;--panel2:#eee6db;--ink:#28241f;--mut:#776f67;--line:#32271b20;--acc:#aa4035;--acc2:#d36d47;--ok:#337e5a;--glow:#aa403522;--shadow:0 22px 60px #62472d18}
-*{box-sizing:border-box}
+:root{
+  --bg:#1b212e; --panel:#242c3b; --raise:#2e3749; --line:#3a4458;
+  --ink:#dde1e8; --muted:#9fa9ba; --accent:#d8c692; --on-accent:#23262e;
+  --mafia:#d4958d; --doctor:#97bda4; --detective:#98b3d6; --villager:#cdbf9f;
+  --display:'Fraunces',Georgia,serif;
+}
+body[data-phase=day]{--bg:#2c2a30;--panel:#37343c;--raise:#423e47;--line:#514c56}
+*{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{min-height:100vh;margin:0;background:radial-gradient(ellipse at 12% 0%,var(--glow),transparent 36%),radial-gradient(ellipse at 95% 70%,#e0a2670d,transparent 35%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background-color .7s,color .7s; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{width:min(1160px,100%);margin:0 auto;padding:clamp(18px,4vw,48px)}
-h1,h2,h3,p{margin-top:0}
-h1,h2,.role{font-family:Georgia,"Times New Roman",serif}
-h1{font-size:clamp(3.5rem,10vw,6.6rem);line-height:.95;letter-spacing:-.065em;margin:.12em 0 .18em}
-h2{font-size:1.65rem;line-height:1.15;margin:0}
-h3{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;margin:0}
-.mut{color:var(--mut)}
-.eyebrow,.phase-label{color:var(--acc2);font-size:.72rem;font-weight:750;letter-spacing:.19em;text-transform:uppercase}
-.card{background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel) 85%,transparent));border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:var(--shadow);backdrop-filter:blur(12px);transition:background .6s,border-color .3s,transform .25s}
-input{min-width:0;width:100%;padding:13px 15px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;margin:6px 0;transition:border-color .2s,box-shadow .2s}
-input::placeholder{color:var(--mut)}
-input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px var(--glow);outline:0}
-button{padding:10px 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:.9rem;font-weight:600;line-height:1.2;cursor:pointer;margin:3px 3px 3px 0;transition:transform .18s,background .2s,border-color .2s,color .2s,box-shadow .2s}
-button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc2);box-shadow:0 7px 20px #0002}
-button:active:not(:disabled){transform:translateY(0) scale(.98)}
-button.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 8px 22px var(--glow)}
-button.sel{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--panel2));color:var(--ok)}
-button:disabled{opacity:.42;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.dead .nm{text-decoration:line-through;color:var(--mut)}
-.role{font-size:2rem;color:var(--acc2);text-transform:capitalize}
-.bad{color:var(--acc)}.good{color:var(--ok)}
-#home{max-width:690px;margin:clamp(24px,8vh,100px) auto;animation:rise-in .65s both}
-#home>p{max-width:460px;font-size:1.08rem}
-.home-form{display:flex;gap:10px;align-items:center;max-width:540px;margin-top:30px}
-.home-form input{margin:0}
-.home-form .pri{white-space:nowrap}
-.join-form{display:flex;gap:8px;align-items:center}
-.join-form input{margin:0;text-transform:uppercase;letter-spacing:.16em}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;padding:15px 19px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
-.bar-title{display:flex;align-items:center;gap:14px}
-.phase-dot{width:11px;height:11px;border-radius:50%;background:var(--acc2);box-shadow:0 0 18px var(--acc2);animation:glow-pulse 2.2s ease-in-out infinite}
-body[data-phase=day] .phase-dot{background:var(--ok);box-shadow:0 0 18px var(--ok)}
-.room-chip{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:.83rem;white-space:nowrap}
-.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:18px}
-.sidebar{position:sticky;top:18px}
-.sidebar .card{margin-top:0}
-.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.section-card{padding:22px}
-.lobby-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
-.player-count{white-space:nowrap;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--mut);font-size:.82rem}
-.player-list{max-height:440px;overflow:auto;padding-right:4px}
-.phase-transition .player-list .row{animation:row-in .3s both}
-.phase-transition .player-list .row:nth-child(2){animation-delay:.025s}.phase-transition .player-list .row:nth-child(3){animation-delay:.05s}.phase-transition .player-list .row:nth-child(4){animation-delay:.075s}
-.player-list .nm{overflow-wrap:anywhere}
-.player-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px}
-.role-card{position:relative;overflow:hidden}
-.role-card:after{content:"";position:absolute;width:170px;height:170px;right:-58px;top:-80px;border-radius:50%;background:var(--glow);filter:blur(4px);pointer-events:none}
-.role-card>*{position:relative;z-index:1}
-.role-card .mut{max-width:560px}
-.status-note{padding:12px 15px;border-left:3px solid var(--acc2);border-radius:0 10px 10px 0;background:var(--glow);color:var(--mut)}
-.phase-transition{animation:phase-in .45s both}
-#msgs,#log{max-height:240px;overflow:auto;font-size:.9rem;scrollbar-color:var(--mut) transparent;scrollbar-width:thin}
-#msgs p,#log p{margin:0;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-#msgs p:last-child,#log p:last-child{border:0}
-#msgs .m{color:var(--acc2)}
-#cf{position:sticky;bottom:-20px;display:flex;gap:8px;padding:10px 0 0;background:var(--panel)}
-#cf input{margin:0}
-.invite-link{overflow-wrap:anywhere;color:var(--acc2)}
-.role-tag{font-size:.75rem;text-transform:capitalize}
-#tm{display:inline-block;min-width:3ch;color:var(--acc2);font:600 1rem/1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
-@keyframes rise-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@keyframes phase-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes row-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
-@keyframes glow-pulse{50%{opacity:.45;transform:scale(.82)}}
-@media(max-width:800px){.game-layout{grid-template-columns:1fr}.sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sidebar .card{margin:0}}
-@media(max-width:540px){main{padding:18px 14px}.topbar{align-items:center;flex-wrap:wrap;padding:13px;gap:8px}.bar-title{align-items:flex-start;gap:9px;flex:1 1 60%}.topbar h2{font-size:1.35rem}.room-chip{margin-left:0;font-size:.75rem}.sidebar{grid-template-columns:1fr}.home-form{align-items:stretch;flex-direction:column}.home-form button{width:100%;padding:13px}.join-form{align-items:stretch}.section-card{padding:17px}.lobby-intro{align-items:flex-start;flex-direction:column}.player-actions button{padding:8px 10px}.player-list{max-height:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style></head>
-<body data-t="night"><main>
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;min-height:100vh;transition:background-color .8s}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2}
+h2{font-size:1.2rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:.6rem 1rem;min-height:44px}
+button:hover:not(:disabled){border-color:var(--muted)}
+button:disabled{cursor:default;opacity:.5}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;min-height:44px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}
+.panel{background:var(--panel);border-radius:16px;padding:1.15rem}
+
+/* sky: the moon at night, the sun by day */
+.orb{width:56px;height:56px;border-radius:50%;flex:none;background:#d9dde4;box-shadow:inset -15px -6px 0 #8f9bb3}
+body[data-phase=day] .orb{background:var(--accent);box-shadow:0 0 0 8px #d8c69222}
+
+#home{max-width:400px;margin:0 auto;padding:12vh 1.25rem 2rem;text-align:center}
+#home .orb{width:96px;height:96px;margin:0 auto 1.25rem;box-shadow:inset -26px -10px 0 #8f9bb3}
+#home h1{font-size:3.2rem}
+#home p{margin:.4rem 0 2rem}
+#home form{display:grid;gap:.7rem;text-align:left}
+#code{text-transform:uppercase;letter-spacing:.2em}
+#code::placeholder{text-transform:none;letter-spacing:normal}
+#join{display:flex;gap:.6rem;margin-top:.8rem}
+#join button{flex:none}
+
+#game{max-width:1040px;margin:0 auto;padding:1rem}
+header{display:flex;align-items:center;gap:1rem;padding:.4rem 0 1rem}
+header div.title{flex:1;min-width:0}
+header h1{font-size:1.7rem}
+#clock{font:500 1.8rem var(--display);font-variant-numeric:tabular-nums}
+#bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:1rem}
+#bar i{display:block;height:100%;background:var(--accent);width:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start}
+.col{display:grid;gap:1rem;min-width:0}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr)}}
+
+#role{border-left:5px solid var(--tone);display:flex;gap:1rem;align-items:center;justify-content:space-between}
+#role h2{font-size:1.5rem;color:var(--tone)}
+.mafia{--tone:var(--mafia)}.doctor{--tone:var(--doctor)}.detective{--tone:var(--detective)}.villager{--tone:var(--villager)}
+
+#prompt{margin-bottom:.9rem}
+#seats{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}
+.seat{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.8rem .4rem;text-align:center;position:relative;overflow-wrap:anywhere}
+button.seat:disabled{opacity:1}
+.face{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 1.2rem var(--display);color:#1f232c}
+.seat small{color:var(--muted);line-height:1.3}
+.seat small b{color:var(--tone)}
+.seat.pickable{border-style:dashed;border-color:var(--muted)}
+.seat.chosen{border:2px solid var(--accent);background:#d8c6921f}
+.seat.dead .face{filter:grayscale(1);opacity:.45}
+.seat.dead strong{text-decoration:line-through;color:var(--muted)}
+.votes{position:absolute;top:6px;right:6px;background:var(--accent);color:var(--on-accent);border-radius:20px;min-width:24px;font-weight:700;font-size:.85rem}
+#actions{margin-top:.9rem}
+#actions:empty{display:none}
+
+#chat{height:300px;overflow-y:auto;margin:.7rem 0;overflow-wrap:anywhere}
+#chat p{margin-bottom:.45rem}
+#chat .secret{color:var(--mafia)}
+#say{display:flex;gap:.5rem}
+#log{list-style:none;padding:0;max-height:220px;overflow-y:auto;margin-top:.6rem}
+#log li{padding:.45rem 0;border-top:1px solid var(--line)}
+#log li:first-child{color:var(--accent)}
+
+#toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);background:var(--ink);color:var(--on-accent);padding:.7rem 1.1rem;border-radius:10px;width:max-content;max-width:90vw}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-phase="lobby">
+
 <section id="home">
-  <div class="eyebrow">A game of trust and betrayal</div>
+  <div class="orb" aria-hidden="true"></div>
   <h1>Mafia</h1>
-  <p class="mut">Read the room. Find the truth. Make it to morning.</p>
-  <div class="home-form"><input id="name" placeholder="Your name" maxlength="14" autocomplete="nickname">
-  <button class="pri" id="create">Create a room</button></div>
-  <div class="card"><h3>Joining friends?</h3><p class="mut">Enter the four-letter room code to join their game.</p>
-    <div class="join-form"><input id="code" placeholder="Room code" maxlength="4" autocapitalize="characters" aria-label="Room code">
-    <button id="join">Join room</button></div></div>
+  <p class="muted">Someone at the table is lying. 4 to 20 players.</p>
+  <form id="entry">
+    <label for="name">Your name</label>
+    <input id="name" maxlength="14" autocomplete="nickname" required>
+    <button type="button" id="create" class="primary">Create a room</button>
+    <div id="join">
+      <input id="code" maxlength="4" placeholder="Room code" aria-label="Room code" autocomplete="off">
+      <button>Join room</button>
+    </div>
+  </form>
 </section>
-<section id="game" hidden>
-  <header id="bar" class="topbar"></header>
-  <div class="game-layout">
-  <div id="main" aria-live="polite"></div>
-  <aside class="sidebar">
-  <section class="card"><div class="panel-heading"><h3>Game events</h3></div><div id="log"></div></section>
-  <section class="card"><div class="panel-heading"><h3>Town chat</h3></div><div id="msgs"></div>
-    <form id="cf"><input id="ci" maxlength="200" placeholder="Say something" autocomplete="off"><button>Send</button></form>
-  </section>
-  </aside>
-  </div>
-</section>
-</main>
+
+<div id="game" hidden>
+  <header>
+    <div class="orb" aria-hidden="true"></div>
+    <div class="title"><h1 id="phase"></h1><div id="sub" class="muted"></div></div>
+    <div id="clock" role="timer"></div>
+    <button id="leave">Leave</button>
+  </header>
+  <div id="bar"><i></i></div>
+  <main>
+    <div class="col">
+      <div id="role" class="panel" hidden>
+        <div><h2 id="roleName"></h2><div id="roleHelp"></div><div id="notes" class="muted"></div></div>
+        <button id="peek"></button>
+      </div>
+      <div class="panel">
+        <h2 id="heading"></h2>
+        <p id="prompt" class="muted" aria-live="polite"></p>
+        <ul id="seats"></ul>
+        <div id="actions" class="row"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel">
+        <h2 id="chatTitle">Table talk</h2>
+        <div id="chat" aria-live="polite"></div>
+        <form id="say">
+          <input id="msg" maxlength="200" aria-label="Message" autocomplete="off">
+          <button>Send</button>
+        </form>
+      </div>
+      <div class="panel" id="story"><h2>What happened</h2><ul id="log"></ul></div>
+    </div>
+  </main>
+</div>
+<div id="toast" role="alert" hidden></div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const $=s=>document.querySelector(s), S=io();
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pid=localStorage.pid||(localStorage.pid=Math.random().toString(36).slice(2)+Date.now().toString(36));
-const DESC={mafia:'Each night, choose someone to kill. Stay hidden by day.',doctor:'Each night, choose one player to protect from the Mafia.',
- detective:'Each night, investigate one player to learn if they are Mafia.',villager:'Find the Mafia and vote them out.'};
-const VERB={mafia:'Kill',doctor:'Save',detective:'Investigate'};
-let st=null,endAt=0,lastScene='';
-$('#name').value=localStorage.name||'';
-$('#code').value=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
-const nm=()=>{const n=$('#name').value.trim();if(!n){alert('Enter your name first.');return}localStorage.name=n;return n};
-$('#create').onclick=()=>{const n=nm();n&&S.emit('create',{name:n,pid})};
-$('#join').onclick=()=>{const n=nm();n&&S.emit('join',{room:$('#code').value.trim(),name:n,pid})};
-$('#cf').onsubmit=e=>{e.preventDefault();S.emit('chat',$('#ci').value);$('#ci').value=''};
-S.on('connect',()=>{if(localStorage.room&&localStorage.name)S.emit('join',{room:localStorage.room,name:localStorage.name,pid,silent:1})});
-S.on('gone',()=>{localStorage.removeItem('room');$('#home').hidden=false;$('#game').hidden=true});
-S.on('err',m=>alert(m));
-S.on('state',s=>{st=s;endAt=Date.now()+s.left;localStorage.room=s.code;history.replaceState(0,'','?room='+s.code);draw()});
-setInterval(()=>{const e=$('#tm');if(e&&st)e.textContent=['night','day'].includes(st.phase)?Math.max(0,Math.ceil((endAt-Date.now())/1000))+'s':''},500);
-const leave=()=>{localStorage.removeItem('room');location='/'};
+const $ = id => document.getElementById(id);
+const socket = io();
+const store = {
+  get: k => { try { return localStorage.getItem('mafia.' + k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem('mafia.' + k, v); } catch {} }
+};
+const pid = store.get('pid') || 'p' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+store.set('pid', pid);
 
-function draw(){
-  $('#home').hidden=true;$('#game').hidden=false;
-  const me=st.you,ph=st.phase,P=st.players;
-  const scene=ph+':'+st.day;
-  document.body.dataset.phase=ph;
-  document.body.dataset.t=(ph==='day'||(ph==='over'&&st.winner==='Town'))?'day':'night';
-  const title={lobby:'Lobby',night:'Night '+st.day,day:'Day '+st.day,over:'Game over'}[ph];
-  $('#bar').innerHTML=`<div class="bar-title"><span class="phase-dot" aria-hidden="true"></span><div><div class="phase-label">${ph==='lobby'?'Gather your players':ph==='over'?'The final verdict':'The town is watching'}</div><h2>${title} <span id="tm"></span></h2></div></div><span class="room-chip"><span class="mut">ROOM</span> <b>${st.code}</b></span><button onclick="leave()">Leave</button>`;
-  let h='';
-  if(ph==='lobby'){
-    h+=`<div class="card section-card"><div class="lobby-intro"><div><div class="phase-label">Before the first night</div><h2>Make your suspects</h2></div><span class="player-count">${P.length} / 20 players</span></div>
-    <p class="mut">Invite friends with this link:<br><b class="invite-link">${esc(location.origin)}/?room=${st.code}</b></p>
-    <div class="player-list">${P.map(p=>`<div class="row"><span class="nm">${p.isBot?'Bot · ':''}${esc(p.name)}${p.isHost?' <span class="mut">· host</span>':''}</span><span class="mut">${p.isBot?'BOT':'PLAYER'}</span></div>`).join('')}</div></div>`;
-    h+=me.isHost?`<div class="player-actions"><button onclick="S.emit('addbot')">Add bot</button><button onclick="S.emit('addbot',1)">Fill with bots</button>
-      <button class="pri" onclick="S.emit('start')" ${P.length<4?'disabled':''}>${P.length<4?'Need '+(4-P.length)+' more':'Start the game'}</button></div>`
-      :'<p class="status-note">Waiting for the host to begin. You can invite others using the room link.</p>';
-  }else{
-    if(me.role){
-      const mates=me.role==='mafia'?P.filter(p=>p.role==='mafia'&&p.id!==me.id).map(p=>esc(p.name)):[];
-      h+=`<div class="card role-card"><div class="phase-label">${me.alive?'Your hidden identity':'You have been eliminated'}</div><div class="role">${me.role}</div>
-      <div class="mut">${DESC[me.role]}${mates.length?`<br>Your partners: <b>${mates.join(', ')}</b>`:''}</div>
-      ${st.known.length?'<div style="margin-top:8px">'+st.known.map(k=>`<div>${esc(k.name)}: <b class="${k.mafia?'bad':'good'}">${k.mafia?'Mafia':'Not Mafia'}</b></div>`).join('')+'</div>':''}</div>`;
-    }
-    if(ph==='over')h+=`<div class="card"><div class="phase-label">The verdict</div><div class="role">${st.winner==='Town'?'The town wins':'The Mafia wins'}</div>
-      ${me.isHost?'<button class="pri" onclick="S.emit(\'again\')">Play again</button>':'<span class="mut">Waiting for the host to restart.</span>'}</div>`;
-    else if(ph==='night'&&me.alive&&!VERB[me.role])h+='<p class="status-note">Night has fallen. Keep your suspicions close until morning.</p>';
-    else if(ph==='day'&&me.alive)h+='<p class="status-note">Discuss the clues, then vote someone out. A tie means nobody goes.</p>';
-    h+='<div class="card section-card"><div class="panel-heading"><h3>Players</h3><span class="mut">'+P.filter(p=>p.alive).length+' alive · '+P.length+' total</span></div><div class="player-list">'+P.map(p=>{
-      let b='';
-      if(ph==='night'&&me.alive&&VERB[me.role]&&p.alive&&!(me.role==='mafia'&&p.role==='mafia')&&!(me.role==='detective'&&p.id===me.id))
-        b=`<button class="${st.myAct===p.id?'sel':''}" onclick="S.emit('act','${p.id}')">${VERB[me.role]}</button>`;
-      if(ph==='day'&&me.alive&&p.alive&&p.id!==me.id)
-        b=`<button class="${st.myVote===p.id?'sel':''}" onclick="S.emit('vote','${p.id}')">Vote${st.tally[p.id]?' · '+st.tally[p.id]:''}</button>`;
-      const tag=p.role&&(ph==='over'||!p.alive||p.role===me.role)?` <span class="mut role-tag">${p.role}</span>`:'';
-      return `<div class="row ${p.alive?'':'dead'}"><span class="nm">${p.isBot?'Bot · ':''}${esc(p.name)}${p.id===me.id?' <span class="mut">(you)</span>':''}</span><span class="player-actions">${tag}${b}</span></div>`}).join('')+'</div>'+
-      (ph==='day'&&me.alive?`<button class="${st.myVote==='skip'?'sel':''}" onclick="S.emit('vote','skip')">Skip vote${st.tally.skip?' · '+st.tally.skip:''}</button>`:'')+'</div>';
-  }
-  $('#main').className=scene!==lastScene?'phase-transition':'';
-  lastScene=scene;
-  $('#main').innerHTML=h;
-  $('#log').innerHTML=st.log.map(l=>`<p>${esc(l)}</p>`).join('');$('#log').scrollTop=1e9;
-  $('#msgs').innerHTML=st.chat.map(m=>`<p class="${m.c==='mafia'?'m':''}"><b>${esc(m.n)}${m.c==='mafia'?' (mafia)':''}:</b> ${esc(m.t)}</p>`).join('');$('#msgs').scrollTop=1e9;
-  const can=ph==='lobby'||ph==='over'||(ph==='day'&&me.alive)||(ph==='night'&&me.alive&&me.role==='mafia');
-  $('#ci').disabled=!can;$('#ci').placeholder=can?(ph==='night'?'Mafia-only chat':'Say something'):'Chat is closed right now';
+const ROLES = {
+  mafia: ['Mafia', 'At night, pick someone to remove. By day, blend in.'],
+  doctor: ['Doctor', 'Each night, protect one person. You can protect yourself.'],
+  detective: ['Detective', 'Each night, check whether one person is Mafia.'],
+  villager: ['Villager', 'Listen closely and vote out the Mafia.']
+};
+const FACES = ['#d4958d','#97bda4','#98b3d6','#d8c692','#bba6cc','#8fbdbd','#d6ab87','#b4bd8e'];
+let S = null, deadline = 0, total = 1, hideRole = false, phaseKey = '', toastTimer;
+
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t) {
+  $('toast').textContent = t; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 3500);
 }
-</script></body></html>
+
+const invited = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+$('code').value = invited;
+$('name').value = store.get('name') || '';
+if (invited) { $('create').classList.remove('primary'); $('join').querySelector('button').classList.add('primary'); }
+
+function enter(event, data) {
+  const name = $('name').value.trim();
+  if (!name) return $('name').reportValidity();
+  store.set('name', name);
+  socket.emit(event, { ...data, name, pid });
+}
+$('create').onclick = () => enter('create', {});
+$('entry').onsubmit = e => {
+  e.preventDefault();
+  const room = $('code').value.trim().toUpperCase();
+  if (room.length !== 4) return toast('Enter the 4-letter room code.');
+  enter('join', { room });
+};
+$('leave').onclick = () => { store.set('room', ''); location.href = location.pathname; };
+
+// Rejoin after a refresh or dropped connection, only for a room this browser was already in
+socket.on('connect', () => {
+  const room = S ? S.code : invited;
+  if (room && room === store.get('room')) socket.emit('join', { room, name: $('name').value, pid, silent: true });
+});
+socket.on('disconnect', () => toast('Connection lost. Reconnecting…'));
+socket.on('err', toast);
+socket.on('gone', () => {
+  store.set('room', '');
+  if (S) { S = null; $('game').hidden = true; $('home').hidden = false; document.body.dataset.phase = 'lobby'; toast('That room has closed.'); }
+});
+
+socket.on('state', s => {
+  const key = s.code + s.phase + s.day;
+  if (key !== phaseKey) { phaseKey = key; total = Math.max(1, s.left); }
+  S = s; deadline = Date.now() + s.left;
+  store.set('room', s.code);
+  if (invited !== s.code) history.replaceState(null, '', '?room=' + s.code);
+  render();
+});
+
+function canPick(q) {
+  const me = S.you;
+  if (!me.alive || !q.alive) return false;
+  if (S.phase === 'day') return q.id !== me.id;
+  if (S.phase !== 'night') return false;
+  if (me.role === 'mafia') return q.role !== 'mafia';
+  if (me.role === 'detective') return q.id !== me.id;
+  return me.role === 'doctor';
+}
+
+function prompt() {
+  const me = S.you, n = S.players.length;
+  if (S.phase === 'lobby') return n < 4 ? `${4 - n} more needed to start. Invite friends or add bots.` : me.isHost ? 'Ready when you are. Roles are dealt at random.' : 'Waiting for the host to start.';
+  if (S.phase === 'over') return me.isHost ? 'All roles are revealed.' : 'All roles are revealed. The host can start another game.';
+  if (!me.alive) return 'You are out. Watch quietly to the end.';
+  if (S.phase === 'day') return S.myVote ? 'Vote cast. You can change it until time runs out.' : 'Talk it over, then tap a player to vote.';
+  if (me.role === 'villager') return 'The town sleeps. Wait for morning.';
+  if (S.myAct) return 'Choice made. You can change it before morning.';
+  return { mafia: 'Tap the player to remove tonight.', doctor: 'Tap the player to protect.', detective: 'Tap the player to investigate.' }[me.role];
+}
+
+function render() {
+  const s = S, me = s.you, playing = s.phase === 'night' || s.phase === 'day';
+  $('home').hidden = true; $('game').hidden = false;
+  document.body.dataset.phase = s.phase;
+  $('phase').textContent = { lobby: 'The lobby', night: `Night ${s.day}`, day: `Day ${s.day}`, over: `${s.winner === 'Town' ? 'The town' : 'The Mafia'} wins` }[s.phase];
+  const living = s.players.filter(p => p.alive).length;
+  $('sub').textContent = `Room ${s.code}, ` + (playing ? `${living} of ${s.players.length} alive` : `${s.players.length} of 20 players`);
+
+  $('role').hidden = s.phase === 'lobby';
+  if (s.phase !== 'lobby') {
+    const [label, help] = ROLES[me.role];
+    $('role').className = 'panel ' + (hideRole ? '' : me.role);
+    $('roleName').textContent = hideRole ? 'Role hidden' : `You are ${me.role === 'mafia' ? '' : 'a '}${label}`;
+    $('roleHelp').textContent = hideRole ? '' : help;
+    $('notes').innerHTML = hideRole ? '' : s.known.map(k => `${esc(k.name)} is ${k.mafia ? '<b>Mafia</b>' : 'not Mafia'}`).join('<br>');
+    $('peek').textContent = hideRole ? 'Show role' : 'Hide role';
+  }
+
+  $('heading').textContent = { lobby: 'Who is here', night: 'Night falls', day: 'Who do you suspect?', over: 'The final table' }[s.phase];
+  $('prompt').textContent = prompt();
+
+  const focused = document.activeElement?.dataset?.id;
+  $('seats').innerHTML = s.players.map((q, i) => {
+    const pick = canPick(q), chosen = playing && q.id === (s.phase === 'night' ? s.myAct : s.myVote);
+    const show = q.role && !(hideRole && (q.id === me.id || q.role === 'mafia' && s.phase !== 'over' && q.alive));
+    const tags = [q.id === me.id && 'You', q.isHost && 'Host', q.isBot && 'Bot'].filter(Boolean).join(', ');
+    const tag = pick ? 'button' : 'div';
+    return `<li><${tag} class="seat ${pick ? 'pickable' : ''} ${chosen ? 'chosen' : ''} ${q.alive ? '' : 'dead'} ${show ? q.role : ''}" data-id="${esc(q.id)}" ${pick ? `aria-pressed="${chosen}"` : ''}>
+      <span class="face" style="background:${FACES[i % FACES.length]}" aria-hidden="true">${esc([...q.name][0] || '?').toUpperCase()}</span>
+      <strong>${esc(q.name)}</strong>
+      <small>${tags}${show ? `${tags ? '<br>' : ''}<b>${ROLES[q.role][0]}</b>` : ''}</small>
+      ${s.phase === 'day' && s.tally[q.id] ? `<span class="votes" title="Votes">${s.tally[q.id]}</span>` : ''}
+    </${tag}></li>`;
+  }).join('');
+  if (focused) [...$('seats').querySelectorAll('button')].find(b => b.dataset.id === focused)?.focus();
+
+  const btn = (act, label, primary, off) => `<button data-act="${act}" class="${primary ? 'primary' : ''}" ${off ? 'disabled' : ''}>${label}</button>`;
+  let actions = '';
+  if (s.phase === 'lobby') {
+    actions = btn('invite', 'Copy invite link', !me.isHost);
+    if (me.isHost) actions += btn('bot', 'Add a bot', false, s.players.length >= 20) + btn('fill', 'Fill with bots', false, s.players.length >= 20) + btn('start', 'Start game', true, s.players.length < 4);
+  }
+  if (s.phase === 'day' && me.alive) actions = btn('skip', (s.myVote === 'skip' ? 'Skipping the vote' : 'Skip vote') + (s.tally.skip ? ` (${s.tally.skip})` : ''), s.myVote === 'skip');
+  if (s.phase === 'over' && me.isHost) actions = btn('again', 'Play again', true);
+  $('actions').innerHTML = actions;
+
+  const secret = s.phase === 'night' && me.role === 'mafia';
+  const talk = s.phase === 'lobby' || s.phase === 'over' || (s.phase === 'day' && me.alive) || (secret && me.alive);
+  $('chatTitle').textContent = secret ? 'Mafia whispers' : 'Table talk';
+  $('msg').disabled = !talk; $('say').querySelector('button').disabled = !talk;
+  $('msg').placeholder = talk ? 'Say something' : me.alive ? 'Quiet until morning' : 'The dead stay silent';
+  const box = $('chat'), stick = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  box.innerHTML = s.chat.map(m => `<p class="${m.c === 'mafia' ? 'secret' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</p>`).join('') || '<p class="muted">No messages yet.</p>';
+  if (stick) box.scrollTop = box.scrollHeight;
+
+  $('story').hidden = !s.log.length;
+  $('log').innerHTML = [...s.log].reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  tick();
+}
+
+function tick() {
+  const timed = S && (S.phase === 'night' || S.phase === 'day'), left = timed ? Math.max(0, deadline - Date.now()) : 0;
+  const sec = Math.ceil(left / 1000);
+  $('clock').textContent = timed ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : '';
+  $('bar').style.visibility = timed ? 'visible' : 'hidden';
+  $('bar').firstChild.style.width = (timed ? left / total * 100 : 0) + '%';
+}
+setInterval(tick, 250);
+
+$('peek').onclick = () => { hideRole = !hideRole; render(); };
+$('seats').onclick = e => {
+  const b = e.target.closest('button.seat');
+  if (b) socket.emit(S.phase === 'night' ? 'act' : 'vote', b.dataset.id);
+};
+$('actions').onclick = async e => {
+  const act = e.target.closest('button')?.dataset.act;
+  if (act === 'bot' || act === 'fill') socket.emit('addbot', act === 'fill');
+  if (act === 'start' || act === 'again') socket.emit(act);
+  if (act === 'skip') socket.emit('vote', 'skip');
+  if (act === 'invite') {
+    const link = `${location.origin}${location.pathname}?room=${S.code}`;
+    try { await navigator.clipboard.writeText(link); toast('Invite link copied.'); }
+    catch { toast(link); }
+  }
+};
+$('say').onsubmit = e => {
+  e.preventDefault();
+  const t = $('msg').value.trim();
+  if (t) socket.emit('chat', t);
+  $('msg').value = '';
+};
+</script>
+</body>
+</html>
