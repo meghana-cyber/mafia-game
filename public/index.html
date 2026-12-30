@@ -6,127 +6,302 @@
 <meta name="color-scheme" content="dark">
 <title>Mafia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#1b212e; --panel:#242c3b; --raise:#2e3749; --line:#3a4458;
-  --ink:#dde1e8; --muted:#9fa9ba; --accent:#d8c692; --on-accent:#23262e;
-  --mafia:#d4958d; --doctor:#97bda4; --detective:#98b3d6; --villager:#cdbf9f;
+  --sky1:#141a27; --sky2:#212a3d;
+  --panel:#222b3c; --raise:#2c3649; --line:#3a4559;
+  --ink:#dfe3ea; --muted:#9ba6b8; --accent:#d9c690; --on-accent:#23252b;
+  --felt:#22403c; --felt2:#1b3431; --rim:#5a4433; --rim2:#3f2f24;
+  --mafia:#d6958c; --doctor:#97bea5; --detective:#99b4d7; --villager:#cfc09f;
   --display:'Fraunces',Georgia,serif;
 }
-body[data-phase=day]{--bg:#2c2a30;--panel:#37343c;--raise:#423e47;--line:#514c56}
+body[data-phase=day]{--sky1:#2a2630;--sky2:#463a3e;--panel:#342f38;--raise:#3f3943;--line:#544b56}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;min-height:100vh;transition:background-color .8s}
-h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2}
+html{background:var(--sky1)}
+body{
+  color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;min-height:100vh;
+  background:linear-gradient(180deg,var(--sky1),var(--sky2));
+}
+/* a few faint stars at night */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;transition:opacity 1s;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 27% 8%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 22%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 63% 12%,#fff7 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 81% 26%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 91% 7%,#fff6 50%,transparent 51%),
+    radial-gradient(1px 1px at 6% 46%,#fff4 50%,transparent 51%),
+    radial-gradient(1px 1px at 96% 52%,#fff4 50%,transparent 51%);
+}
+body[data-phase=day]::before{opacity:0}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15}
 h2{font-size:1.2rem}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:.6rem 1rem;min-height:44px}
+button{cursor:pointer;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:.6rem 1.1rem;min-height:44px;transition:border-color .15s,background-color .15s}
 button:hover:not(:disabled){border-color:var(--muted)}
 button:disabled{cursor:default;opacity:.5}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
-input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;min-height:44px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary:hover:not(:disabled){background:#e4d3a2}
+input{width:100%;background:#0000002e;border:1px solid var(--line);border-radius:12px;padding:.65rem .85rem;min-height:44px}
+input::placeholder{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .muted{color:var(--muted)}
-.row{display:flex;gap:.6rem;flex-wrap:wrap}
-.panel{background:var(--panel);border-radius:16px;padding:1.15rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+.panel{background:var(--panel);border:1px solid #ffffff0d;border-radius:18px;padding:1.15rem;box-shadow:0 18px 40px -24px #0009}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* sky: the moon at night, the sun by day */
-.orb{width:56px;height:56px;border-radius:50%;flex:none;background:#d9dde4;box-shadow:inset -15px -6px 0 #8f9bb3}
-body[data-phase=day] .orb{background:var(--accent);box-shadow:0 0 0 8px #d8c69222}
-
-#home{max-width:400px;margin:0 auto;padding:12vh 1.25rem 2rem;text-align:center}
-#home .orb{width:96px;height:96px;margin:0 auto 1.25rem;box-shadow:inset -26px -10px 0 #8f9bb3}
-#home h1{font-size:3.2rem}
-#home p{margin:.4rem 0 2rem}
-#home form{display:grid;gap:.7rem;text-align:left}
-#code{text-transform:uppercase;letter-spacing:.2em}
-#code::placeholder{text-transform:none;letter-spacing:normal}
-#join{display:flex;gap:.6rem;margin-top:.8rem}
+/* ---------- Home ---------- */
+#home{max-width:880px;margin:0 auto;padding:9vh 1.25rem 3rem;display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center}
+.moon{width:84px;height:84px;border-radius:50%;background:#dde1e8;box-shadow:inset -22px -8px 0 #8e9ab2,0 0 60px #c9d3ea22;margin-bottom:1.5rem}
+#home h1{font-size:clamp(3rem,8vw,4.6rem);letter-spacing:-.01em}
+#home .lede{font-size:1.15rem;margin:.6rem 0 2.2rem;max-width:30ch}
+.fan{display:flex;padding-left:1rem}
+.fan .card{width:104px;height:146px;margin-left:-22px;transform:rotate(var(--r)) translateY(var(--y));transform-origin:bottom center}
+.fan .card:nth-child(1){--r:-12deg;--y:6px}
+.fan .card:nth-child(2){--r:-4deg;--y:0}
+.fan .card:nth-child(3){--r:4deg;--y:0}
+.fan .card:nth-child(4){--r:12deg;--y:6px}
+.fan .card .face{padding:.6rem}
+.fan .card svg.ic{font-size:2rem}
+@media(max-width:460px){.fan .card{width:78px;height:110px;margin-left:-14px}.fan .card svg.ic{font-size:1.5rem}.fan .card b{font-size:.72rem}.fan{padding-left:14px}}
+.fan .card b{font-size:.82rem}
+#entry{display:grid;gap:.75rem}
+#entry h2{margin-bottom:.2rem}
+#code{text-transform:uppercase;letter-spacing:.25em;font-weight:700}
+#code::placeholder{text-transform:none;letter-spacing:normal;font-weight:400}
+.or{display:flex;align-items:center;gap:.8rem;color:var(--muted);font-size:.9rem}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#join{display:flex;gap:.6rem}
 #join button{flex:none}
+@media(max-width:760px){
+  #home{grid-template-columns:1fr;gap:2rem;padding-top:6vh;text-align:center}
+  .moon{margin:0 auto 1.2rem}
+  #home .lede{margin-inline:auto}
+  .fan{justify-content:center;padding-left:22px}
+  #entry{text-align:left}
+}
 
-#game{max-width:1040px;margin:0 auto;padding:1rem}
-header{display:flex;align-items:center;gap:1rem;padding:.4rem 0 1rem}
-header div.title{flex:1;min-width:0}
-header h1{font-size:1.7rem}
-#clock{font:500 1.8rem var(--display);font-variant-numeric:tabular-nums}
-#bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:1rem}
-#bar i{display:block;height:100%;background:var(--accent);width:0}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start}
-.col{display:grid;gap:1rem;min-width:0}
-@media(max-width:780px){main{grid-template-columns:minmax(0,1fr)}}
+/* ---------- Role cards ---------- */
+.card{border-radius:12px;position:relative;color:var(--tone);background:#f3eee2;box-shadow:0 10px 24px -10px #000a}
+.card .face{position:absolute;inset:5px;border:1.5px solid currentColor;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;text-align:center;color:#3b3530}
+.card .face svg.ic{color:var(--ink-tone)}
+.mafia{--tone:var(--mafia);--ink-tone:#a0544b}
+.doctor{--tone:var(--doctor);--ink-tone:#4c7a5c}
+.detective{--tone:var(--detective);--ink-tone:#4c6d99}
+.villager{--tone:var(--villager);--ink-tone:#86734b}
 
-#role{border-left:5px solid var(--tone);display:flex;gap:1rem;align-items:center;justify-content:space-between}
-#role h2{font-size:1.5rem;color:var(--tone)}
-.mafia{--tone:var(--mafia)}.doctor{--tone:var(--doctor)}.detective{--tone:var(--detective)}.villager{--tone:var(--villager)}
+/* ---------- Game ---------- */
+#game{max-width:1160px;margin:0 auto;padding:1rem 1rem 2rem}
+header{display:flex;align-items:center;gap:1rem;padding:.25rem 0 1rem}
+header .title{flex:1;min-width:0}
+header .title b{font:600 1.35rem var(--display)}
+main{display:grid;grid-template-columns:230px minmax(0,1fr) 310px;gap:1.25rem;align-items:start}
+.col{display:grid;gap:1.25rem;min-width:0}
 
-#prompt{margin-bottom:.9rem}
-#seats{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}
-.seat{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.8rem .4rem;text-align:center;position:relative;overflow-wrap:anywhere}
-button.seat:disabled{opacity:1}
-.face{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 1.2rem var(--display);color:#1f232c}
-.seat small{color:var(--muted);line-height:1.3}
+/* role card in the game: flips face-down */
+#roleWrap{perspective:900px}
+#roleCard{position:relative;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+#roleCard.down{transform:rotateY(180deg)}
+#roleCard .side{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px}
+#roleCard .front{background:#f3eee2;color:var(--tone);box-shadow:0 18px 36px -16px #000c}
+#roleCard .front .face{position:absolute;inset:8px;border:2px solid currentColor;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:1rem;text-align:center;color:#3b3530}
+#roleCard .front svg.ic{font-size:4rem;color:var(--ink-tone);stroke-width:1.5}
+#roleCard .front h2{font-size:1.9rem;color:var(--ink-tone)}
+#roleCard .front p{font-size:.95rem;line-height:1.4}
+#notes{font-size:.9rem;line-height:1.45;margin-top:.3rem}
+#notes b{color:#a0544b}
+#roleCard .back{transform:rotateY(180deg);background:
+  repeating-linear-gradient(45deg,#ffffff0b 0 6px,transparent 6px 14px),
+  repeating-linear-gradient(-45deg,#ffffff0b 0 6px,transparent 6px 14px),
+  #5a3e35;border:8px solid #f3eee2;box-shadow:0 18px 36px -16px #000c;display:grid;place-items:center}
+#roleCard .back span{width:64px;height:64px;border-radius:50%;background:#f3eee2;box-shadow:inset -16px -6px 0 #b9ab92}
+#peek{width:100%;margin-top:.8rem}
+.lobbyHelp h2{margin-bottom:.5rem}
+.lobbyHelp ul{padding:0;list-style:none;display:grid;gap:.55rem}
+.lobbyHelp li{display:flex;gap:.6rem;align-items:flex-start;font-size:.95rem;line-height:1.4}
+.lobbyHelp li svg.ic{font-size:1.25rem;flex:none;margin-top:.05rem;color:var(--tone)}
+
+/* the round table */
+#tableWrap{display:grid;gap:1rem}
+#table{position:relative;width:100%;max-width:640px;aspect-ratio:1;margin:0 auto;--ri:13%;--fi:16.5%;--mid:24%}
+#table.crowded{--ri:19%;--fi:22%;--mid:28%}
+#table::before{ /* walnut rim */
+  content:"";position:absolute;inset:var(--ri);border-radius:50%;
+  background:radial-gradient(circle,var(--rim) 60%,var(--rim2) 100%);
+  box-shadow:0 30px 60px -20px #000c,inset 0 2px 0 #ffffff14;
+}
+#table::after{ /* felt */
+  content:"";position:absolute;inset:var(--fi);border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,var(--felt) 0%,var(--felt2) 100%);
+  box-shadow:inset 0 0 40px #0007;
+}
+#center{position:absolute;inset:var(--mid);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.25rem}
+#center .orb{width:44px;height:44px;border-radius:50%;background:#dde1e8;box-shadow:inset -12px -5px 0 #8e9ab2;margin-bottom:.35rem;transition:background-color .8s,box-shadow .8s}
+body[data-phase=day] #center .orb{background:var(--accent);box-shadow:0 0 0 7px #d9c69024,0 0 30px #d9c69055}
+body[data-phase=lobby] #center .orb,body[data-phase=over] #center .orb{display:none}
+#phase{font-size:clamp(1.4rem,3.4vw,2.1rem)}
+#clock{font:500 clamp(1.6rem,4.5vw,2.6rem) var(--display);font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+#prompt{color:#c9d3cf;font-size:.95rem;line-height:1.4;max-width:24ch}
+#ring{position:absolute;inset:0;margin:0;padding:0;list-style:none;z-index:2}
+#ring li{position:absolute;transform:translate(-50%,-50%);width:var(--w)}
+.seat{--av:var(--size,64px);width:100%;padding:.3rem 0;display:flex;flex-direction:column;align-items:center;gap:.25rem;background:none;border:0;min-height:0;border-radius:14px;text-align:center;color:var(--ink);position:relative}
+.seat .av{width:var(--av);height:var(--av);border-radius:50%;display:grid;place-items:center;font:600 calc(var(--av)*.42) var(--display);color:#1f232c;background:var(--c);
+  box-shadow:0 0 0 3px var(--sky1),0 8px 16px -6px #000b;transition:box-shadow .2s,transform .2s,filter .3s}
+.seat strong{font-size:.85rem;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat small{font-size:.74rem;color:var(--muted);line-height:1.15}
 .seat small b{color:var(--tone)}
-.seat.pickable{border-style:dashed;border-color:var(--muted)}
-.seat.chosen{border:2px solid var(--accent);background:#d8c6921f}
-.seat.dead .face{filter:grayscale(1);opacity:.45}
-.seat.dead strong{text-decoration:line-through;color:var(--muted)}
-.votes{position:absolute;top:6px;right:6px;background:var(--accent);color:var(--on-accent);border-radius:20px;min-width:24px;font-weight:700;font-size:.85rem}
-#actions{margin-top:.9rem}
+button.seat:hover .av{transform:translateY(-2px)}
+.seat.pickable .av{box-shadow:0 0 0 3px var(--sky1),0 0 0 5px #d9c69066,0 8px 16px -6px #000b}
+.seat.chosen .av{box-shadow:0 0 0 3px var(--sky1),0 0 0 6px var(--accent),0 0 24px #d9c69066}
+.seat.chosen strong{color:var(--accent)}
+.seat.dead .av{filter:grayscale(1) brightness(.6)}
+.seat.dead strong{color:var(--muted);text-decoration:line-through}
+.seat .x{position:absolute;top:0;left:50%;width:var(--av);height:var(--av);transform:translateX(-50%);margin-top:.3rem;display:grid;place-items:center;color:#f3eee2;font-size:calc(var(--av)*.5)}
+.votes{position:absolute;top:0;left:calc(50% + var(--av)*.32);background:var(--accent);color:var(--on-accent);border-radius:20px;min-width:24px;height:24px;padding:0 6px;font-weight:700;font-size:.8rem;display:grid;place-items:center;box-shadow:0 0 0 2px var(--sky1)}
+.empty .av{background:none;border:2px dashed #ffffff26;box-shadow:none}
+.empty strong{color:#ffffff40;font-weight:400}
 #actions:empty{display:none}
 
-#chat{height:300px;overflow-y:auto;margin:.7rem 0;overflow-wrap:anywhere}
-#chat p{margin-bottom:.45rem}
-#chat .secret{color:var(--mafia)}
+/* chat */
+#chatPanel{display:flex;flex-direction:column}
+#chat{height:340px;overflow-y:auto;margin:.8rem 0;display:flex;flex-direction:column;gap:.5rem;overflow-wrap:anywhere;padding-right:.2rem}
+.msg{max-width:88%;align-self:flex-start;background:var(--raise);padding:.45rem .75rem;border-radius:4px 14px 14px 14px;line-height:1.4}
+.msg b{display:block;font-size:.78rem;color:var(--muted)}
+.msg.me{align-self:flex-end;background:#d9c6902a;border-radius:14px 4px 14px 14px}
+.msg.secret{background:#d6958c26}
+.msg.secret b{color:var(--mafia)}
+#chat .muted{margin:auto;text-align:center;font-size:.95rem}
 #say{display:flex;gap:.5rem}
-#log{list-style:none;padding:0;max-height:220px;overflow-y:auto;margin-top:.6rem}
-#log li{padding:.45rem 0;border-top:1px solid var(--line)}
+#log{list-style:none;padding:0;max-height:240px;overflow-y:auto;margin-top:.6rem}
+#log li{padding:.5rem 0 .5rem 1rem;border-left:2px solid var(--line);position:relative;font-size:.95rem;line-height:1.4}
+#log li::before{content:"";position:absolute;left:-5px;top:.95rem;width:8px;height:8px;border-radius:50%;background:var(--line)}
 #log li:first-child{color:var(--accent)}
+#log li:first-child::before{background:var(--accent)}
 
-#toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);background:var(--ink);color:var(--on-accent);padding:.7rem 1.1rem;border-radius:10px;width:max-content;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);background:#f3eee2;color:#23252b;padding:.7rem 1.1rem;border-radius:12px;width:max-content;max-width:90vw;box-shadow:0 14px 30px -10px #000c;z-index:9}
+
+@media(max-width:1100px){
+  main{grid-template-columns:240px minmax(0,1fr)}
+  main>.col:last-child{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+/* phones: the ring becomes a grid under the table centre */
+@media(max-width:700px){
+  main{grid-template-columns:minmax(0,1fr)}
+  main>.col:last-child{grid-template-columns:minmax(0,1fr)}
+  #roleWrap{display:grid;grid-template-columns:120px 1fr;gap:1rem;align-items:center}
+  #roleCard .front svg.ic{font-size:2.2rem}
+  #roleCard .front h2{font-size:1.15rem}
+  #roleCard .front p,#notes{display:none}
+  #roleCard .front .face{gap:.25rem;padding:.5rem}
+  #roleMeta{display:block!important}
+  #peek{margin-top:.6rem}
+  #table{aspect-ratio:auto;display:grid;gap:1rem}
+  #table::before{display:none}
+  #table::after{content:none}
+  #center{position:static;inset:auto;background:radial-gradient(circle at 50% 30%,var(--felt),var(--felt2));border:6px solid var(--rim);border-radius:24px;padding:1.25rem 1rem}
+  #ring{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:.6rem}
+  #ring li{position:static;transform:none;width:auto}
+  .seat{--av:52px}
+  #chat{height:240px}
+  header .title{font-size:.9rem}
+}
+#roleMeta{display:none}
+#roleMeta h2{color:var(--tone)}
+#roleMeta p{font-size:.95rem;line-height:1.4}
+#roleMeta .k{font-size:.9rem;color:var(--muted);margin-top:.3rem}
+#roleMeta .k b{color:var(--mafia)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body data-phase="lobby">
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mafia" viewBox="0 0 24 24"><path d="M3 16.5c3.5 2.2 14.5 2.2 18 0"/><path d="M5.8 15.6 7.4 8c.3-1.4 1.7-2.1 3-1.6l1.6.7 1.6-.7c1.3-.5 2.7.2 3 1.6l1.6 7.6"/><path d="M6.6 12.2h10.8"/></symbol>
+  <symbol id="i-doctor" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/></symbol>
+  <symbol id="i-detective" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/></symbol>
+  <symbol id="i-villager" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol>
+</svg>
+
 <section id="home">
-  <div class="orb" aria-hidden="true"></div>
-  <h1>Mafia</h1>
-  <p class="muted">Someone at the table is lying. 4 to 20 players.</p>
-  <form id="entry">
-    <label for="name">Your name</label>
+  <div>
+    <div class="moon" aria-hidden="true"></div>
+    <h1>Mafia</h1>
+    <p class="lede muted">The town falls asleep. Someone at the table is lying. Find them before morning runs out.</p>
+    <div class="fan" aria-label="Roles: Mafia, Doctor, Detective, Villager">
+      <div class="card mafia"><div class="face"><svg class="ic"><use href="#i-mafia"/></svg><b>Mafia</b></div></div>
+      <div class="card doctor"><div class="face"><svg class="ic"><use href="#i-doctor"/></svg><b>Doctor</b></div></div>
+      <div class="card detective"><div class="face"><svg class="ic"><use href="#i-detective"/></svg><b>Detective</b></div></div>
+      <div class="card villager"><div class="face"><svg class="ic"><use href="#i-villager"/></svg><b>Villager</b></div></div>
+    </div>
+  </div>
+  <form id="entry" class="panel">
+    <h2>Take a seat</h2>
+    <label for="name" class="muted">Your name</label>
     <input id="name" maxlength="14" autocomplete="nickname" required>
     <button type="button" id="create" class="primary">Create a room</button>
+    <div class="or">or join friends</div>
     <div id="join">
       <input id="code" maxlength="4" placeholder="Room code" aria-label="Room code" autocomplete="off">
-      <button>Join room</button>
+      <button>Join</button>
     </div>
+    <p class="muted" style="font-size:.9rem">4 to 20 players. Short on friends? Add bots.</p>
   </form>
 </section>
 
 <div id="game" hidden>
   <header>
-    <div class="orb" aria-hidden="true"></div>
-    <div class="title"><h1 id="phase"></h1><div id="sub" class="muted"></div></div>
-    <div id="clock" role="timer"></div>
-    <button id="leave">Leave</button>
+    <div class="title"><b>Mafia</b> <span id="sub" class="muted"></span></div>
+    <button id="leave">Leave room</button>
   </header>
-  <div id="bar"><i></i></div>
   <main>
     <div class="col">
-      <div id="role" class="panel" hidden>
-        <div><h2 id="roleName"></h2><div id="roleHelp"></div><div id="notes" class="muted"></div></div>
-        <button id="peek"></button>
+      <div id="roleWrap" hidden>
+        <div>
+          <div id="roleCard">
+            <div class="side front"><div class="face">
+              <svg class="ic"><use id="roleIcon" href="#i-villager"/></svg>
+              <h2 id="roleName"></h2>
+              <p id="roleHelp"></p>
+              <div id="notes"></div>
+            </div></div>
+            <div class="side back"><span></span></div>
+          </div>
+        </div>
+        <div>
+          <div id="roleMeta"><h2 id="roleMetaName"></h2><p id="roleMetaHelp"></p><div id="roleMetaNotes" class="k"></div></div>
+          <button id="peek"></button>
+        </div>
       </div>
-      <div class="panel">
-        <h2 id="heading"></h2>
-        <p id="prompt" class="muted" aria-live="polite"></p>
-        <ul id="seats"></ul>
-        <div id="actions" class="row"></div>
+      <div id="lobbyHelp" class="panel lobbyHelp">
+        <h2>How it works</h2>
+        <ul>
+          <li class="mafia"><svg class="ic"><use href="#i-mafia"/></svg><span>Mafia pick someone to remove each night.</span></li>
+          <li class="doctor"><svg class="ic"><use href="#i-doctor"/></svg><span>The Doctor protects one person each night.</span></li>
+          <li class="detective"><svg class="ic"><use href="#i-detective"/></svg><span>Detectives learn whether one person is Mafia.</span></li>
+          <li class="villager"><svg class="ic"><use href="#i-villager"/></svg><span>By day, everyone talks and votes someone out.</span></li>
+        </ul>
       </div>
     </div>
+
+    <div id="tableWrap">
+      <div id="table">
+        <div id="center">
+          <div class="orb" aria-hidden="true"></div>
+          <h1 id="phase"></h1>
+          <div id="clock" role="timer"></div>
+          <p id="prompt" aria-live="polite"></p>
+        </div>
+        <ul id="ring"></ul>
+      </div>
+      <div id="actions" class="row"></div>
+    </div>
+
     <div class="col">
-      <div class="panel">
+      <div class="panel" id="chatPanel">
         <h2 id="chatTitle">Table talk</h2>
         <div id="chat" aria-live="polite"></div>
         <form id="say">
@@ -157,8 +332,8 @@ const ROLES = {
   detective: ['Detective', 'Each night, check whether one person is Mafia.'],
   villager: ['Villager', 'Listen closely and vote out the Mafia.']
 };
-const FACES = ['#d4958d','#97bda4','#98b3d6','#d8c692','#bba6cc','#8fbdbd','#d6ab87','#b4bd8e'];
-let S = null, deadline = 0, total = 1, hideRole = false, phaseKey = '', toastTimer;
+const COLORS = ['#d6958c','#97bea5','#99b4d7','#d9c690','#bca7cd','#8fbebd','#d7ac88','#b5be8f'];
+let S = null, deadline = 0, hideRole = false, toastTimer;
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t) {
@@ -199,8 +374,6 @@ socket.on('gone', () => {
 });
 
 socket.on('state', s => {
-  const key = s.code + s.phase + s.day;
-  if (key !== phaseKey) { phaseKey = key; total = Math.max(1, s.left); }
   S = s; deadline = Date.now() + s.left;
   store.set('room', s.code);
   if (invited !== s.code) history.replaceState(null, '', '?room=' + s.code);
@@ -219,8 +392,8 @@ function canPick(q) {
 
 function prompt() {
   const me = S.you, n = S.players.length;
-  if (S.phase === 'lobby') return n < 4 ? `${4 - n} more needed to start. Invite friends or add bots.` : me.isHost ? 'Ready when you are. Roles are dealt at random.' : 'Waiting for the host to start.';
-  if (S.phase === 'over') return me.isHost ? 'All roles are revealed.' : 'All roles are revealed. The host can start another game.';
+  if (S.phase === 'lobby') return n < 4 ? `${4 - n} more needed. Invite friends or add bots.` : me.isHost ? 'Ready when you are. Roles are dealt at random.' : 'Waiting for the host to start.';
+  if (S.phase === 'over') return me.isHost ? 'Every role is face up.' : 'Every role is face up. The host can deal again.';
   if (!me.alive) return 'You are out. Watch quietly to the end.';
   if (S.phase === 'day') return S.myVote ? 'Vote cast. You can change it until time runs out.' : 'Talk it over, then tap a player to vote.';
   if (me.role === 'villager') return 'The town sleeps. Wait for morning.';
@@ -232,55 +405,76 @@ function render() {
   const s = S, me = s.you, playing = s.phase === 'night' || s.phase === 'day';
   $('home').hidden = true; $('game').hidden = false;
   document.body.dataset.phase = s.phase;
-  $('phase').textContent = { lobby: 'The lobby', night: `Night ${s.day}`, day: `Day ${s.day}`, over: `${s.winner === 'Town' ? 'The town' : 'The Mafia'} wins` }[s.phase];
   const living = s.players.filter(p => p.alive).length;
-  $('sub').textContent = `Room ${s.code}, ` + (playing ? `${living} of ${s.players.length} alive` : `${s.players.length} of 20 players`);
-
-  $('role').hidden = s.phase === 'lobby';
-  if (s.phase !== 'lobby') {
-    const [label, help] = ROLES[me.role];
-    $('role').className = 'panel ' + (hideRole ? '' : me.role);
-    $('roleName').textContent = hideRole ? 'Role hidden' : `You are ${me.role === 'mafia' ? '' : 'a '}${label}`;
-    $('roleHelp').textContent = hideRole ? '' : help;
-    $('notes').innerHTML = hideRole ? '' : s.known.map(k => `${esc(k.name)} is ${k.mafia ? '<b>Mafia</b>' : 'not Mafia'}`).join('<br>');
-    $('peek').textContent = hideRole ? 'Show role' : 'Hide role';
-  }
-
-  $('heading').textContent = { lobby: 'Who is here', night: 'Night falls', day: 'Who do you suspect?', over: 'The final table' }[s.phase];
+  $('sub').textContent = `Room ${s.code}, ` + (playing ? `${living} of ${s.players.length} alive` : `${s.players.length} of 20 seats taken`);
+  $('phase').textContent = { lobby: 'Waiting for players', night: `Night ${s.day}`, day: `Day ${s.day}`, over: `${s.winner === 'Town' ? 'The town' : 'The Mafia'} wins` }[s.phase];
   $('prompt').textContent = prompt();
 
+  // role card
+  const dealt = s.phase !== 'lobby';
+  $('roleWrap').hidden = !dealt; $('lobbyHelp').hidden = dealt;
+  if (dealt) {
+    const [label, help] = ROLES[me.role];
+    const title = `You are ${me.role === 'mafia' ? '' : 'a '}${label}`;
+    const notes = s.known.map(k => `${esc(k.name)} is ${k.mafia ? '<b>Mafia</b>' : 'not Mafia'}`).join('<br>');
+    $('roleCard').className = me.role + (hideRole ? ' down' : '');
+    $('roleIcon').setAttribute('href', '#i-' + me.role);
+    $('roleName').textContent = label; $('roleHelp').textContent = help; $('notes').innerHTML = notes;
+    $('roleMeta').className = me.role;
+    $('roleMetaName').textContent = hideRole ? 'Card face down' : title;
+    $('roleMetaHelp').textContent = hideRole ? 'Tap to look at your role.' : help;
+    $('roleMetaNotes').innerHTML = hideRole ? '' : notes;
+    $('peek').textContent = hideRole ? 'Show my role' : 'Turn card face down';
+    $('roleCard').setAttribute('aria-hidden', hideRole);
+  }
+
+  // seats around the table
+  const n = s.players.length, seats = s.phase === 'lobby' ? Math.max(n, 4) : n;
+  const crowded = seats > 12;
+  const size = seats <= 6 ? 72 : seats <= 10 ? 60 : crowded ? 40 : 50;
+  const width = seats <= 10 ? 104 : crowded ? 66 : 88;
+  const radius = crowded ? 44 : 41;
+  $('table').classList.toggle('crowded', crowded);
   const focused = document.activeElement?.dataset?.id;
-  $('seats').innerHTML = s.players.map((q, i) => {
+  let html = '';
+  for (let i = 0; i < seats; i++) {
+    const a = i / seats * 2 * Math.PI - Math.PI / 2;
+    const pos = `left:${50 + radius * Math.cos(a)}%;top:${50 + radius * Math.sin(a)}%;--w:${width}px;--size:${size}px`;
+    const q = s.players[i];
+    if (!q) { html += `<li style="${pos}"><div class="seat empty"><span class="av"></span><strong>Open seat</strong></div></li>`; continue; }
     const pick = canPick(q), chosen = playing && q.id === (s.phase === 'night' ? s.myAct : s.myVote);
     const show = q.role && !(hideRole && (q.id === me.id || q.role === 'mafia' && s.phase !== 'over' && q.alive));
-    const tags = [q.id === me.id && 'You', q.isHost && 'Host', q.isBot && 'Bot'].filter(Boolean).join(', ');
+    const tags = [q.id === me.id && 'You', q.isHost && 'Host', q.isBot && !crowded && 'Bot'].filter(Boolean).join(', ');
     const tag = pick ? 'button' : 'div';
-    return `<li><${tag} class="seat ${pick ? 'pickable' : ''} ${chosen ? 'chosen' : ''} ${q.alive ? '' : 'dead'} ${show ? q.role : ''}" data-id="${esc(q.id)}" ${pick ? `aria-pressed="${chosen}"` : ''}>
-      <span class="face" style="background:${FACES[i % FACES.length]}" aria-hidden="true">${esc([...q.name][0] || '?').toUpperCase()}</span>
+    html += `<li style="${pos}"><${tag} class="seat ${pick ? 'pickable' : ''} ${chosen ? 'chosen' : ''} ${q.alive ? '' : 'dead'} ${show ? q.role : ''}" data-id="${esc(q.id)}" ${pick ? `aria-pressed="${chosen}" aria-label="${esc(q.name)}"` : ''}>
+      <span class="av" style="--c:${COLORS[i % COLORS.length]}" aria-hidden="true">${esc([...q.name][0] || '?').toUpperCase()}</span>
+      ${q.alive ? '' : '<span class="x" aria-hidden="true">✕</span>'}
       <strong>${esc(q.name)}</strong>
-      <small>${tags}${show ? `${tags ? '<br>' : ''}<b>${ROLES[q.role][0]}</b>` : ''}</small>
+      ${show || tags || !crowded ? `<small>${show ? `<b>${ROLES[q.role][0]}</b>` : tags || '&nbsp;'}</small>` : ''}
       ${s.phase === 'day' && s.tally[q.id] ? `<span class="votes" title="Votes">${s.tally[q.id]}</span>` : ''}
     </${tag}></li>`;
-  }).join('');
-  if (focused) [...$('seats').querySelectorAll('button')].find(b => b.dataset.id === focused)?.focus();
+  }
+  $('ring').innerHTML = html;
+  if (focused) [...$('ring').querySelectorAll('button')].find(b => b.dataset.id === focused)?.focus();
 
   const btn = (act, label, primary, off) => `<button data-act="${act}" class="${primary ? 'primary' : ''}" ${off ? 'disabled' : ''}>${label}</button>`;
   let actions = '';
   if (s.phase === 'lobby') {
     actions = btn('invite', 'Copy invite link', !me.isHost);
-    if (me.isHost) actions += btn('bot', 'Add a bot', false, s.players.length >= 20) + btn('fill', 'Fill with bots', false, s.players.length >= 20) + btn('start', 'Start game', true, s.players.length < 4);
+    if (me.isHost) actions += btn('bot', 'Add a bot', false, n >= 20) + btn('fill', 'Fill with bots', false, n >= 20) + btn('start', 'Deal the cards', true, n < 4);
   }
   if (s.phase === 'day' && me.alive) actions = btn('skip', (s.myVote === 'skip' ? 'Skipping the vote' : 'Skip vote') + (s.tally.skip ? ` (${s.tally.skip})` : ''), s.myVote === 'skip');
   if (s.phase === 'over' && me.isHost) actions = btn('again', 'Play again', true);
   $('actions').innerHTML = actions;
 
+  // chat
   const secret = s.phase === 'night' && me.role === 'mafia';
   const talk = s.phase === 'lobby' || s.phase === 'over' || (s.phase === 'day' && me.alive) || (secret && me.alive);
   $('chatTitle').textContent = secret ? 'Mafia whispers' : 'Table talk';
   $('msg').disabled = !talk; $('say').querySelector('button').disabled = !talk;
-  $('msg').placeholder = talk ? 'Say something' : me.alive ? 'Quiet until morning' : 'The dead stay silent';
+  $('msg').placeholder = talk ? (secret ? 'Only the Mafia can see this' : 'Say something') : me.alive ? 'Quiet until morning' : 'The dead stay silent';
   const box = $('chat'), stick = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-  box.innerHTML = s.chat.map(m => `<p class="${m.c === 'mafia' ? 'secret' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</p>`).join('') || '<p class="muted">No messages yet.</p>';
+  box.innerHTML = s.chat.map(m => `<div class="msg ${m.c === 'mafia' ? 'secret' : ''} ${m.n === me.name ? 'me' : ''}"><b>${esc(m.n)}</b>${esc(m.t)}</div>`).join('') || '<p class="muted">No messages yet.</p>';
   if (stick) box.scrollTop = box.scrollHeight;
 
   $('story').hidden = !s.log.length;
@@ -289,16 +483,15 @@ function render() {
 }
 
 function tick() {
-  const timed = S && (S.phase === 'night' || S.phase === 'day'), left = timed ? Math.max(0, deadline - Date.now()) : 0;
-  const sec = Math.ceil(left / 1000);
-  $('clock').textContent = timed ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : '';
-  $('bar').style.visibility = timed ? 'visible' : 'hidden';
-  $('bar').firstChild.style.width = (timed ? left / total * 100 : 0) + '%';
+  const timed = S && (S.phase === 'night' || S.phase === 'day');
+  const sec = timed ? Math.ceil(Math.max(0, deadline - Date.now()) / 1000) : 0;
+  $('clock').hidden = !timed;
+  $('clock').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 setInterval(tick, 250);
 
 $('peek').onclick = () => { hideRole = !hideRole; render(); };
-$('seats').onclick = e => {
+$('ring').onclick = e => {
   const b = e.target.closest('button.seat');
   if (b) socket.emit(S.phase === 'night' ? 'act' : 'vote', b.dataset.id);
 };
